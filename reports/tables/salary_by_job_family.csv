@@ -1,0 +1,19 @@
+job_family,postings,median,q25,q75
+Software & IT,2010,131020.0,104000.0,162435.0
+Legal & Compliance,697,125000.0,80000.0,175000.0
+Engineering,2449,117500.0,92500.0,150600.0
+General Management & Consulting,4428,102425.0,67991.0,142500.0
+Data & Analytics,1683,100000.0,76500.0,132621.0
+Science & Research,335,93000.0,67600.0,135188.0
+Finance & Accounting,2953,91520.0,65520.0,129750.0
+Healthcare,3399,90480.0,57460.0,125000.0
+Creative & Media,596,90000.0,67600.0,128440.0
+HR & Recruiting,505,88500.0,64480.0,119600.0
+Sales & Marketing,3196,74880.0,50000.0,116563.0
+Education,364,65900.0,48993.0,81625.0
+Social & Community Services,196,63477.0,50080.0,78260.0
+Operations & Logistics,1548,60000.0,42640.0,92500.0
+Skilled Trades & Maintenance,2322,57351.0,44993.0,78000.0
+Security & Facilities,291,53498.0,37440.0,100000.0
+Customer Service & Admin,2764,51000.0,41457.0,70000.0
+Hospitality & Retail,825,41600.0,35360.0,63550.0

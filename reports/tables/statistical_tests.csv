@@ -1,0 +1,11 @@
+test,question,n,statistic,p_value,effect_size
+Kruskal-Wallis,Salary differs across experience levels,25999,8019.4,< 1e-300,epsilon2 = 0.308
+Spearman,Experience level (ordered) vs salary,25999,0.553,< 1e-300,rho = 0.553
+Kruskal-Wallis,Salary differs across job families,30561,7366.4,< 1e-300,epsilon2 = 0.241
+Chi-square,Work type vs experience level,83358,28197.0,< 1e-300,Cramer's V = 0.260
+Chi-square,Remote flag vs experience level,83358,1908.5,< 1e-300,Cramer's V = 0.151
+Chi-square,Remote flag vs job family,99110,5240.3,< 1e-300,Cramer's V = 0.230
+Mann-Whitney U,Salary: remote vs not marked remote,33740,86256915.0,2.15e-259,P(remote pays more) = 0.660
+Spearman,Number of extracted skills vs salary,33740,0.197,1.77e-292,rho = 0.197
+Spearman,Description length vs salary,33740,0.097,2.39e-71,rho = 0.097
+Mann-Whitney U (per skill),Salary with vs without each of 48 skills,33740,see table,Bonferroni alpha = 1.0e-03,46 skills significant
