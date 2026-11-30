@@ -299,6 +299,8 @@ The notebook generates the report tables and PNG charts in `reports/tables/` and
 - [Ganna Mandour](https://github.com/Gannamandour314)
 - [Habiba Qotb](https://github.com/habibaQotb)
 - [Mariam Said](https://github.com/Mariamsaid05)
+- [Asmaa Ahmed](https://github.com/asmaadataverse)
+- Rehab Omar
 
 Contributor names are taken from repository commit and contributor records.
 
