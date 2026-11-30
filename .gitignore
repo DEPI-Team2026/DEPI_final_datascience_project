@@ -218,3 +218,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific rules ----
+
+# Raw and intermediate data (too large for GitHub, re-downloadable from Kaggle)
+data/raw/*
+!data/raw/README.md
+data/interim/
+
+# Processed data (clean CSV exceeds GitHub's 100 MB limit)
+data/processed/*
+!data/processed/README.md
+
+# Ignore all CSVs by default...
+*.csv
+# ...but keep the small summary tables
+!reports/tables/*.csv
+
+# Saved models
+models/*.pkl
+models/*.joblib
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
