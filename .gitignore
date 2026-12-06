@@ -242,3 +242,10 @@ models/*.joblib
 # OS / editor junk
 .DS_Store
 Thumbs.db
+
+# ML results and the trained model (small, needed by the app)
+!models/job_classifier.joblib
+!models/metadata.json
+!models/model_requirements.txt
+!reports/ml/*.csv
+reports/ml/split_assignments.csv
