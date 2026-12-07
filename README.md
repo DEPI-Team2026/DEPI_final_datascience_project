@@ -1,321 +1,125 @@
-# Job Market Analytics & Skills Dashboard
+# Job Market Analysis: LinkedIn Job Postings
 
-An end-to-end data analytics project examining demand, skills, experience, work type, geography, and salary patterns in LinkedIn job postings. The project converts more than 123,000 raw postings into an analysis-ready dataset, extracts in-demand skills from job descriptions, compares occupations and compensation, and publishes reproducible charts and statistical findings.
+A data science project that cleans, analyses and models about 111,000 LinkedIn job postings, and presents the results in an interactive Streamlit dashboard with a job family prediction model.
 
-> **Project scope:** The repository analyses a US-based LinkedIn postings sample collected in April 2024. Findings describe this dataset and should not be presented as a census of the global or Egyptian/Arab job market.
+**Live app:** <!-- TODO: paste the Streamlit Community Cloud link here -->
 
-**Dataset size:** 123,849 raw postings → 111,185 unique cleaned postings  
-**Salary coverage:** 33,740 postings (30.3%) with a reported USD salary  
-**Main outputs:** cleaned and model-ready CSVs, 24 report tables, 24+ PNG visualizations, and statistical reports
+---
 
-## Business Problem
+## What the project does
 
-Employers, job seekers, career advisers, training organizations, and workforce planners need evidence to understand:
+1. **Data understanding and cleaning:** inspects the raw data, fixes types, removes duplicate postings, parses locations, handles missing and unrealistic values.
+2. **NLP and feature engineering:** extracts about 60 specific skills from job descriptions, cleans the text, and builds model-ready features.
+3. **Exploratory and statistical analysis:** job demand, skills demand, geography, experience and salary, with statistical tests and written insights.
+4. **Machine learning:** predicts a posting's job family (19 classes) from its description and structured fields.
+5. **Dashboard:** a Streamlit app with filters, charts for every analysis, and a live job family predictor.
 
-- Which occupations and roles are in demand?
-- Which technical and soft skills are repeated most often across vacancies?
-- How do salary levels change with experience, occupation, location, work type, and skills?
-- How common are remote opportunities, and how do they compare with other postings?
-- What skills can training programs prioritize to improve employability?
+## Key results
 
-This project supports data-driven decisions in recruitment planning, salary benchmarking, curriculum design, career guidance, and workforce market analysis.
+- **Dataset:** 111,185 unique postings after cleaning, listed 2024-04-05 to 2024-04-20, almost all in the US.
+- **Demand is spread out:** 68,176 distinct titles and 24,417 companies. Healthcare is the largest occupational group (12.9%).
+- **Skills:** soft skills (for example Communication, 30.8% of postings) are mentioned far more than technical tools. Microsoft Office, Project Management, Agile, SQL and Python lead among the technical ones.
+- **Salary:** the median is about $82,500 (USD postings with a salary, 30.3% of all). It rises strongly with experience level (large effect) and differs strongly by job family (large effect).
+- **Model:** Logistic Regression predicts the job family with **69.4% accuracy and 0.686 macro F1** on held-out postings, against 13.1% for a baseline that always guesses the largest class.
 
-## Objectives
+Details are in `reports/` (see below).
 
-- Clean, normalize, and document a large LinkedIn job-postings dataset.
-- Analyze hiring demand by role, company, occupation, experience level, work type, and location.
-- Extract more than 60 technical, business, and soft skills from job descriptions.
-- Compare salary distributions across experience levels, job families, states, and work arrangements.
-- Classify postings into seniority levels and occupational families using transparent rule-based logic.
-- Produce an analysis-ready ML feature table for future modelling.
-- Publish reproducible charts, summary tables, and statistical test results.
+## Repository structure
 
-## Dataset Overview
-
-### Raw dataset
-
-The project uses the **LinkedIn Job Postings (2023–2024)** dataset by **arshkon**, available on Kaggle:
-
-- Source: <https://www.kaggle.com/datasets/arshkon/linkedin-job-postings>
-- Main table: `postings.csv`
-- Skill mapping: `jobs/job_skills.csv` and `mappings/skills.csv`
-- Raw size: **123,849 rows × 31 columns**
-- Raw listing period: **2024-03-24 to 2024-04-20**
-- Cleaned analysis period: **2024-04-05 to 2024-04-20**
-
-The raw files are not committed to GitHub because of their size. The exact download and placement instructions are in [`data/raw/README.md`](data/raw/README.md).
-
-The data is overwhelmingly US-based: 95.9% of postings are in the United States, and 99.99% of postings with an identifiable country are US postings. It is therefore used for state- and city-level analysis, not international comparison.
-
-### Processed datasets
-
-Running the cleaning notebook creates:
-
-| File | Shape | Purpose |
-|---|---:|---|
-| `data/processed/linkedin_jobs_clean.csv` | 111,185 × 25 | Cleaned dataset for EDA and reporting |
-| `data/processed/ml_features.csv` | 111,185 × 72 | Model-ready engineered feature table |
-
-Both processed files exceed GitHub's recommended file-size limits and are regenerated locally. Full column definitions are available in [`docs/data_dictionary.md`](docs/data_dictionary.md).
-
-## Project Structure
-
-```text
-DEPI_final_datascience_project/
+```
+.
+├── README.md
+├── requirements.txt              all packages (app and notebooks)
+├── .streamlit/config.toml        app theme
 ├── data/
-│   ├── raw/
-│   │   └── README.md             # Kaggle source and download instructions
-│   └── processed/
-│       └── README.md             # Processed-file documentation and regeneration steps
-├── docs/
-│   ├── Job_Market_Intelligence_Documentation.pdf
-│   └── data_dictionary.md        # 25-column and 72-column output specifications
+│   ├── raw/                      Kaggle files (not in git, see data/raw/README.md)
+│   ├── processed/                cleaned data (not in git, regenerated by notebook 01)
+│   └── app/                      small data file read by the dashboard (in git)
 ├── preprocessing/
 │   ├── 01_data_understanding_and_cleaning.ipynb
 │   └── 02_eda_and_statistics.ipynb
+├── modeling/
+│   └── 03_ml_job_family_classification.ipynb
+├── models/                       trained model, metadata, model requirements
+├── dashboard/
+│   ├── app.py                    Streamlit app (entry point)
+│   ├── helpers.py, views/        app code, one file per page
+│   ├── prepare_app_data.py       builds data/app/ from the cleaned data
+│   ├── make_requirements.py      writes the requirements files
+│   └── requirements.txt          packages needed by the app only
 ├── reports/
-│   ├── dataset_report.md
-│   ├── insights.md
-│   ├── statistical_findings.md
-│   ├── figures/                  # 24 generated PNG visualizations
-│   └── tables/                   # CSV tables used in the analysis and reports
-└── README.md
+│   ├── dataset_report.md         data source, inspection, cleaning, limitations
+│   ├── insights.md               interpretation of the analysis
+│   ├── statistical_findings.md   numbers generated by notebook 02
+│   ├── model_evaluation.md       model comparison and limitations
+│   ├── tables/, figures/, ml/    CSV tables, charts, model metrics
+└── docs/
+    └── data_dictionary.md        every column explained
 ```
 
-## Methodology
+## Setup
 
-### Data Understanding
+1. Install Python 3.13 (the project was developed with Anaconda).
+2. Install the packages:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Notebook 01 also needs the NLTK word list once:
+   ```bash
+   python -c "import nltk; nltk.download('wordnet')"
+   ```
 
-The raw postings table contains 31 columns, including posting identifiers, title, company, location, work type, experience, listing date, salary fields, and engagement metrics. The notebooks inspect schemas, missing values, date formats, salary distributions, duplicate postings, and location conventions.
+## Running the dashboard
 
-The project retains 12 relevant posting fields and supplements them with LinkedIn broad skill categories and extracted technical skills.
-
-### Data Cleaning
-
-- Converted `listed_time` from epoch milliseconds to datetime.
-- Converted `job_id` to text for valid joins and identifier-safe handling.
-- Trimmed and normalized text fields.
-- Removed reposted duplicates based on title, company, and description; 12,657 reposted rows were removed.
-- Split locations into city and state where a standard US-style format was identifiable.
-- Derived country labels and limited geographical interpretation to US states and cities.
-- Filled missing experience levels with **“Not specified”** and missing company names with **“Unknown”**.
-- Replaced unrealistic annual salaries below $10,000 or above $1,000,000 with missing values.
-- Removed 7 rows without a job description.
-- Joined LinkedIn skill codes to readable skill-category names using SQLite joins and `GROUP_CONCAT`.
-
-### Feature Engineering
-
-The cleaned dataset includes:
-
-- Job title, description, location, work type, experience, and remote flag.
-- `description_clean`: HTML, URLs, punctuation, numbers, and stopwords removed; words lemmatized.
-- `skills_list` and `skill_count`: broad LinkedIn categories.
-- `skills_extracted` and `n_skills_extracted`: around 60 specific skills found in descriptions.
-- `title_seniority`: Intern, Junior, Senior, Lead/Principal, Manager, Director, Executive, or Not indicated.
-- `job_family`: 18 occupational families plus Other.
-- `salary_band`: `<40k`, `40-60k`, `60-80k`, `80-120k`, `120-180k`, and `180k+`.
-- `title_word_count` and `description_word_count`.
-- 60 binary `skill_*` columns in `ml_features.csv`.
-
-### Exploratory Data Analysis
-
-EDA examines job-title concentration, companies, occupational demand, employment type, experience, remote postings, geography, posting activity, LinkedIn skill categories, extracted skills, and salary distributions.
-
-### Statistical Analysis
-
-The project uses Kruskal-Wallis tests, Mann-Whitney U tests, Spearman correlations, chi-square tests, epsilon-squared, Cramer's V, and median salary-gap comparisons. Effect sizes are prioritized because the large sample makes nearly every p-value statistically significant.
-
-### Job Family Classification
-
-Titles are classified with an ordered rule-based keyword system. Examples include Healthcare, Software & IT, Finance & Accounting, Data & Analytics, Engineering, Sales & Marketing, and Hospitality & Retail. The **Other** family contains 10.9% of postings and is a documented limitation of title-only classification.
-
-### Skills Analysis
-
-The project combines LinkedIn's broad skill categories with a manually defined keyword dictionary covering about 60 skills across:
-
-- Programming: Python, SQL, R, Java, JavaScript, TypeScript, C++, C#, Go, and SAS
-- Data and BI: Excel, Power BI, Tableau, Spark, Hadoop, Snowflake, and databases
-- AI/ML: Machine Learning, Deep Learning, NLP, TensorFlow, PyTorch, scikit-learn, and Statistics
-- Cloud/DevOps: AWS, Azure, GCP, Docker, Kubernetes, Git, CI/CD, and Linux
-- Business tools: Salesforce, SAP, Jira, Agile, Microsoft Office, and CRM
-- Soft skills: Communication, Leadership, Teamwork, Problem Solving, and Critical Thinking
-
-### Salary Analysis
-
-Salary is analyzed only for USD postings with valid reported values. Values are normalized by the source's pay-period field, and salaries are summarized using medians and distributions rather than means to reduce the influence of extreme values.
-
-## Key Insights
-
-- **Hiring demand is highly fragmented:** 68,176 distinct titles appear across 111,185 postings. Project Manager, the most common title, appears in only 395 postings (0.4%), while the top 10 titles account for only 2.3%.
-- **Healthcare is the largest job family:** 12.9% of postings, followed by Sales & Marketing (9.5%) and Customer Service & Admin (7.6%).
-- **Full-time roles dominate:** 80.0% of postings are Full-time; Contract and Part-time follow at 10.2% and 7.3%.
-- **Mid-Senior and Entry-level roles lead:** 33.3% and 28.4% of postings, respectively. 25.0% do not specify an experience level.
-- **Soft skills are mentioned more than technical tools:** Communication appears in 30.8% of postings. 74.0% mention at least one dictionary skill, but only 39.2% mention a technical skill or tool.
-- **State-level demand is concentrated:** California, Texas, and New York lead the 84.5% of postings with a parseable state.
-- **Experience strongly affects salary:** median annual salary rises from $48,048 for Internships to $196,100 for Executive roles.
-- **Occupations differ substantially in compensation:** Software & IT has the highest median salary among major families ($131,020), while Hospitality & Retail has the lowest ($41,600).
-- **Remote postings show higher observed salaries:** the median is $112,500 versus $78,000 for postings not marked remote. This association likely reflects the occupations and seniority patterns of remote-marked postings, not a causal remote-work premium.
-- **Specialized skills are associated with higher compensation:** NLP, Machine Learning, and Kubernetes show the largest median salary gaps in the analyzed subset.
-- **Skill combinations are meaningful:** Azure and AWS co-occur in 1,275 postings, with Jaccard similarity 0.29, while Python and SQL appear together in 1,620 postings.
-
-## Statistical Findings
-
-| Question | Test | Result | Practical interpretation |
-|---|---|---|---|
-| Salary differs across experience levels? | Kruskal-Wallis | epsilon-squared = 0.308 | Large effect |
-| Ordered experience level relates to salary? | Spearman | rho = 0.553 | Strong positive association |
-| Salary differs across job families? | Kruskal-Wallis | epsilon-squared = 0.241 | Large effect |
-| Work type and experience are associated? | Chi-square | Cramer's V = 0.260 | Small-to-moderate association |
-| Remote flag and experience are associated? | Chi-square | Cramer's V = 0.151 | Small association |
-| Remote flag and job family are associated? | Chi-square | Cramer's V = 0.230 | Small association |
-| Salary differs for remote-marked postings? | Mann-Whitney U | P(remote pays more) = 0.660 | Moderate association |
-| Number of extracted skills and salary? | Spearman | rho = 0.197 | Small positive relationship |
-| Description length and salary? | Spearman | rho = 0.097 | Negligible relationship |
-
-The full test table and per-skill comparisons are in [`reports/statistical_findings.md`](reports/statistical_findings.md). With more than 100,000 rows, p-values approach significance for almost every test; effect sizes and medians are used to determine practical relevance.
-
-## Visualizations
-
-The repository includes 24 generated PNG reports in [`reports/figures/`](reports/figures/), including:
-
-- Dataset snapshot and posting-volume overview
-- Top titles and companies
-- Job-family and title-seniority distributions
-- Work-type and experience distributions
-- Remote-marked posting patterns
-- Top states and cities
-- Daily posting activity
-- Broad LinkedIn categories and extracted skills
-- Skills by job family
-- Technical-skill co-occurrence
-- Experience vs work type
-- Salary distribution, salary by experience, job family, state, and skill
-
-Supporting CSV tables are available in [`reports/tables/`](reports/tables/), and interpretation is documented in [`reports/insights.md`](reports/insights.md).
-
-## Technologies Used
-
-- **Python 3**
-- **Jupyter Notebook**
-- **Pandas** and **NumPy**
-- **Matplotlib** and **Seaborn**
-- **SQLite** through Python's `sqlite3` module
-- **NLTK** for stopwords and WordNet lemmatization
-- **scikit-learn** English stopword utilities
-- **Regex and text preprocessing**
-- **SciPy-style statistical tests**: Kruskal-Wallis, Mann-Whitney U, chi-square, and Spearman
-- **Kaggle CLI** for optional dataset download
-
-## How to Run
-
-### 1. Clone the repository
+The data file, the model and the reports needed by the app are already in the repository, so after installing the packages:
 
 ```bash
-git clone https://github.com/Gannamandour314/DEPI_final_datascience_project.git
-cd DEPI_final_datascience_project
+streamlit run dashboard/app.py
 ```
 
-### 2. Create a Python environment
+The app opens at http://localhost:8501.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate        # macOS/Linux
-# .venv\Scripts\activate         # Windows
+## Rebuilding everything from the raw data
 
-pip install pandas numpy matplotlib seaborn jupyter nltk scikit-learn
-```
+1. Download the three Kaggle files into `data/raw/` (instructions in `data/raw/README.md`).
+2. Run `preprocessing/01_data_understanding_and_cleaning.ipynb` from top to bottom. It writes `data/processed/linkedin_jobs_clean.csv` and `ml_features.csv` (this takes a while).
+3. Run `preprocessing/02_eda_and_statistics.ipynb`. It writes charts to `reports/figures/`, tables to `reports/tables/` and `reports/statistical_findings.md`.
+4. Run `modeling/03_ml_job_family_classification.ipynb` (about 15 to 40 minutes). It writes the model to `models/` and metrics to `reports/ml/`.
+5. Build the dashboard data file:
+   ```bash
+   python dashboard/prepare_app_data.py
+   ```
+6. Start the app as shown above.
 
-### 3. Download the raw dataset
+## Deployment (Streamlit Community Cloud)
 
-Follow [`data/raw/README.md`](data/raw/README.md), then place these files in `data/raw/`:
+1. Push the repository to GitHub (it must include `data/app/`, `models/` and the `reports/` files listed above).
+2. Go to https://share.streamlit.io and sign in with GitHub.
+3. Choose **Create app**, then select the repository and branch, and set the main file path to `dashboard/app.py`.
+4. Under **Advanced settings**, choose the same Python version used locally (3.13).
+5. Click **Deploy**. When the app is live, paste its link at the top of this README.
 
-```text
-postings.csv
-job_skills.csv
-skills.csv
-```
+## Team
 
-The Kaggle CLI option is:
-
-```bash
-pip install kaggle
-kaggle datasets download -d arshkon/linkedin-job-postings -p data/raw --unzip
-```
-
-A Kaggle API token is required. After download, move `job_skills.csv` and `skills.csv` from their subfolders to `data/raw/`.
-
-### 4. Run Notebook 01
-
-Open [`preprocessing/01_data_understanding_and_cleaning.ipynb`](preprocessing/01_data_understanding_and_cleaning.ipynb) and run all cells from top to bottom:
-
-```bash
-jupyter notebook preprocessing/01_data_understanding_and_cleaning.ipynb
-```
-
-This writes:
-
-- `data/processed/linkedin_jobs_clean.csv`
-- `data/processed/ml_features.csv`
-
-Text and skill preprocessing is computationally intensive, so the first run may take longer than the EDA notebook.
-
-### 5. Run Notebook 02
-
-After Notebook 01 creates the processed data, run [`preprocessing/02_eda_and_statistics.ipynb`](preprocessing/02_eda_and_statistics.ipynb):
-
-```bash
-jupyter notebook preprocessing/02_eda_and_statistics.ipynb
-```
-
-The notebook generates the report tables and PNG charts in `reports/tables/` and `reports/figures/`.
+| Role | Responsibility | Name |
+|---|---|---|
+| Person 1 | Data collection and understanding | [Ganna Mandour](https://github.com/Gannamandour314) |
+| Person 2 | Data preprocessing and NLP | [Asmaa Ahmed](https://github.com/asmaadataverse) |
+| Person 3 | EDA and statistical analysis | [Habiba Qotb](https://github.com/habibaQotb) |
+| Person 4 | Machine learning and evaluation | [Mariam Said](https://github.com/Mariamsaid05) |
+| Person 5 | Dashboard and deployment | Rehab Omar |
 
 ## Limitations
 
-- The project does not represent the Egyptian or Arab job market; almost all identifiable postings are US-based.
-- The listing window is short and uneven: 16 calendar days, with 52% of postings collected on April 18–19.
-- Salary is sparse: only 30.3% of postings report a USD salary, and salary coverage differs across job families.
-- Broad skill categories are LinkedIn-provided, while extracted skills use a fixed keyword dictionary of about 60 terms.
-- Job-family and title-seniority labels are rule-based and can misclassify unusual titles.
-- The remote flag does not confirm whether a missing or zero value is actually on-site; it only marks where LinkedIn's remote field was set.
-- Staffing agencies and job boards can overrepresent companies that publish many postings.
-- Counts are a sample of available postings, not a census of hiring activity.
-- Reported salary relationships are associations, not causal effects.
-- The same posting can appear through repeated listings, so cleaning aims to avoid obvious duplicate reposts but cannot reconstruct every recruitment event.
+- **Not the Arab or Egyptian job market.** The dataset is LinkedIn postings, 99.99% of them in the US among those with an identifiable country.
+- **Short and uneven time window:** 16 days, with 52% of postings listed on two days. No trends can be read from the dates.
+- **Salary is sparse:** only 30.3% of postings report a USD salary.
+- **Skills are approximate:** they come from a keyword dictionary of about 60 skills.
+- **Job families are rule-based:** they come from title keywords, so the model measures how well it reproduces those rules.
+- All findings are associations, not causes.
 
-## Future Improvements
+See `reports/dataset_report.md` and `reports/model_evaluation.md` for the full discussion.
 
-- Extend collection windows to analyze seasonality and long-term labour-market trends.
-- Add an interactive dashboard for role, state, salary, experience, and skill filtering.
-- Improve job-family and seniority classification with supervised machine-learning or an established taxonomy.
-- Train and evaluate salary and skill-demand models using the 72-column feature table.
-- Add salary confidence intervals and control for occupation, experience, work type, and geography.
-- Compare multiple countries and regions using a geographically balanced dataset.
-- Incorporate embeddings or topic modelling for richer description and skill analysis.
-- Build a skill-gap recommendation tool that maps a user's skills to relevant vacancies.
-- Automate data validation, report regeneration, and notebook execution in CI.
+## Data and credits
 
-## Team Members
-
-- [Ganna Mandour](https://github.com/Gannamandour314)
-- [Habiba Qotb](https://github.com/habibaQotb)
-- [Mariam Said](https://github.com/Mariamsaid05)
-- [Asmaa Ahmed](https://github.com/asmaadataverse)
-- Rehab Omar
-
-Contributor names are taken from repository commit and contributor records.
-
-## DEPI Capstone Project
-
-This project was completed as a capstone project for the **Digital Egypt Pioneers Initiative (DEPI)**. It demonstrates an applied data-science workflow: dataset acquisition, cleaning, feature engineering, exploratory analysis, statistical testing, reporting, and creation of reusable data outputs.
-
-## License and Data Terms
-
-This repository does not define an independent licence. Before redistribution or commercial use, review the LinkedIn Job Postings Kaggle dataset terms and the source licence stated on Kaggle.
-
-## References
-
-- [LinkedIn Job Postings Dataset — Kaggle](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings)
-- [Dataset Report](reports/dataset_report.md)
-- [Key Insights](reports/insights.md)
-- [Statistical Findings](reports/statistical_findings.md)
-- [Data Dictionary](docs/data_dictionary.md)
+Data: [LinkedIn Job Postings (2023 - 2024)](https://www.kaggle.com/datasets/arshkon/linkedin-job-postings) by arshkon on Kaggle. Check the licence on the Kaggle page before redistributing the data.
