@@ -5,7 +5,6 @@ A data science project that cleans, analyses and models about 111,000 LinkedIn j
 **Live app:** [job-market-insights-depi](https://job-market-insights-depi.streamlit.app/)
 
 ---
-
 ## What the project does
 
 1. **Data understanding and cleaning:** inspects the raw data, fixes types, removes duplicate postings, parses locations, handles missing and unrealistic values.
