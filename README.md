@@ -2,7 +2,7 @@
 
 A data science project that cleans, analyses and models about 111,000 LinkedIn job postings, and presents the results in an interactive Streamlit dashboard with a job family prediction model.
 
-**Live app:** <!-- TODO: paste the Streamlit Community Cloud link here -->
+**Live app:** [job-market-insights-depi](https://job-market-insights-depi.streamlit.app/)
 
 ---
 
@@ -91,13 +91,11 @@ The app opens at http://localhost:8501.
    ```
 6. Start the app as shown above.
 
-## Deployment (Streamlit Community Cloud)
+## Deployment
 
-1. Push the repository to GitHub (it must include `data/app/`, `models/` and the `reports/` files listed above).
-2. Go to https://share.streamlit.io and sign in with GitHub.
-3. Choose **Create app**, then select the repository and branch, and set the main file path to `dashboard/app.py`.
-4. Under **Advanced settings**, choose the same Python version used locally (3.13).
-5. Click **Deploy**. When the app is live, paste its link at the top of this README.
+The app is hosted on Streamlit Community Cloud: [job-market-insights-depi](https://job-market-insights-depi.streamlit.app/)
+
+To deploy your own copy: push the repository to GitHub, create an app at https://share.streamlit.io with main file `dashboard/app.py`, and choose Python 3.13 under Advanced settings. The app reads `data/app/`, `models/` and `reports/`, so these folders must be in the repository.
 
 ## Team
 

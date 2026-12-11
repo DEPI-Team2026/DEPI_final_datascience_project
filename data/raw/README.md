@@ -41,7 +41,7 @@ This requires a Kaggle API token (Kaggle account settings, "Create New Token"). 
 
 ## Generating the cleaned dataset
 
-Once the raw files are in place, run `preprocessing/01_data_understanding_and_cleaning.ipynb` from top to bottom. It writes the cleaned dataset to `data/processed/linkedin_jobs_clean.csv`, which `preprocessing/02_eda_and_statistics.ipynb` reads.
+Once the raw files are in place, run `preprocessing/01_data_understanding_and_cleaning.ipynb` from top to bottom. It writes two files to `data/processed/`: `linkedin_jobs_clean.csv` and `ml_features.csv`. These are read by the EDA notebook, the modelling notebook and `dashboard/prepare_app_data.py`.
 
 ## Notes
 
